@@ -12,7 +12,7 @@ import (
 
 const pluginProvider = "qwenwork-alias"
 
-var pluginVersion = "0.1.0"
+var pluginVersion = "0.1.1"
 
 type registration struct {
 	SchemaVersion uint32             `json:"schema_version"`
