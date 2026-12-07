@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/wangxiaoshuai136/cpa-plugin-qwork-oauth",
+    "path": "internal/cpa/models.go",
+    "ref": "0fbc5b056b934f41ad4d4221f012514915ae8728",
+    "commit_date": "2026-12-07T07:34:45Z"
+  },
+  "models": [
+    {"id": "flash", "name": "标准", "description": "极速全能，秒杀日常任务", "vision": true},
+    {"id": "pro", "name": "高级", "description": "性能均衡，擅长复杂任务", "vision": false},
+    {"id": "qwen4-max", "name": "Qwen4-Max", "description": "强大出众，适合大型任务", "vision": true},
+    {"id": "qwen3.8-max-preview", "name": "Qwen3.8-Max", "description": "全维旗舰，驾驭高难任务", "vision": true},
+    {"id": "qwen3.8-flash", "name": "Qwen3.8-Flash", "description": "轻量高效，适合高频任务", "vision": true},
+    {"id": "minimax-m3.1-flash", "name": "MiniMax-M3.1-Flash", "description": "多模态，擅长办公、Agent 与编程", "vision": true},
+    {"id": "glm-5.4", "name": "GLM-5.4", "description": "擅长编程，适合多步骤和视觉任务", "vision": false},
+    {"id": "ling-3.1-flash", "name": "Ling-3.1-Flash", "description": "长程推理，擅长办公与编程", "vision": false},
+    {"id": "deepseek-flash", "name": "DeepSeek-V4.1-Flash", "description": "视觉推理，擅长编程与智能体任务", "vision": true},
+    {"id": "deepseek-v4-pro", "name": "Deepseek-V4-Pro", "description": "深度推理，擅长数理与编程", "vision": false},
+    {"id": "glm-5.3", "name": "GLM-5.3", "description": "百万上下文，擅长工程与 Agent", "vision": false},
+    {"id": "glm-5.3-flash", "name": "GLM-5.3-Flash", "description": "轻量多模态，擅长视觉编程", "vision": true},
+    {"id": "kimi-k3.1-pro", "name": "Kimi-K3.1-Pro", "description": "长上下文，擅长前端与深研", "vision": true},
+    {"id": "step-5-preview", "name": "Step-5-Preview", "description": "多模态，擅长 CLI、深研与编程", "vision": true}
+  ]
+}

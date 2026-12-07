@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/router-for-me/CLIProxyAPI/v8/sdk/pluginabi"
@@ -52,5 +53,39 @@ func TestRouteAliasIgnoresUnknownModel(t *testing.T) {
 	route, ok := value.(pluginapi.ModelRouteResponse)
 	if !ok || route.Handled {
 		t.Fatalf("unknown model route = %+v", value)
+	}
+}
+
+func TestEveryAliasRoutesToItsCatalogSource(t *testing.T) {
+	for _, definition := range aliasDefs {
+		t.Run(definition.alias, func(t *testing.T) {
+			route := routeAlias("  " + strings.ToUpper(definition.alias) + "  ")
+			if !route.Handled || route.TargetKind != pluginapi.ModelRouteTargetProvider ||
+				route.Target != upstreamProvider || route.TargetModel != definition.source {
+				t.Fatalf("route = %+v, want provider %q model %q", route, upstreamProvider, definition.source)
+			}
+		})
+	}
+}
+
+func TestExecutorMethodsFailFastWithProviderGuidance(t *testing.T) {
+	for _, method := range []string{
+		pluginabi.MethodExecutorExecute,
+		pluginabi.MethodExecutorExecuteStream,
+		pluginabi.MethodExecutorCountTokens,
+	} {
+		t.Run(method, func(t *testing.T) {
+			_, err := handleMethod(method, nil)
+			pluginErr, ok := err.(*pluginabi.Error)
+			if !ok {
+				t.Fatalf("error = %T, want *pluginabi.Error", err)
+			}
+			if pluginErr.Code != "executor_unavailable" || pluginErr.HTTPStatus != 502 {
+				t.Fatalf("unexpected executor error: %+v", pluginErr)
+			}
+			if !strings.Contains(pluginErr.Message, "configure the qwenwork OAuth provider") {
+				t.Fatalf("error lacks prerequisite guidance: %q", pluginErr.Message)
+			}
+		})
 	}
 }

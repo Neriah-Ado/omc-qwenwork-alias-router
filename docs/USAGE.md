@@ -2,7 +2,9 @@
 
 ## Scope
 
-`omc-qwenwork-alias-router` is a routing-only plugin. It does not authenticate to QwenWork, store credentials, or execute upstream requests itself. It requires an existing QwenWork OAuth provider.
+`omc-qwenwork-alias-router` is a routing-only plugin. It does not authenticate to QwenWork, store credentials, or execute upstream requests itself. It requires an existing QwenWork OAuth provider registered as `qwenwork`.
+
+Install and configure that provider before enabling this plugin. Otherwise the aliases can be listed while requests fail because no upstream provider is available.
 
 ## Install
 
@@ -62,9 +64,14 @@ The request should be executed by the existing `qwenwork` provider. The response
 | `qwenwork--kimi-k3.1-pro` | `qwenwork/kimi-k3.1-pro` |
 | `qwenwork--step-5-preview` | `qwenwork/step-5-preview` |
 
+The catalog is generated from the pinned upstream snapshot in `go/catalog.json`. Run `python3 .github/scripts/check_upstream_catalog.py --ref main` to detect upstream additions, removals, or metadata changes. The scheduled CI workflow performs the same check weekly.
+
+The host may display a `qwenwork-alias` provider for catalog registration. This provider intentionally cannot execute requests; a misrouted request returns HTTP 502 with guidance to configure the QwenWork OAuth provider.
+
 ## Troubleshooting
 
 - **Aliases are missing**: confirm the plugin is registered and enabled, then refresh the model list or restart CPA.
+- **404 or unavailable `qwenwork` provider**: install and configure the QwenWork OAuth plugin first; this alias router does not provide credentials or upstream execution.
 - **`unknown qwenwork model`**: confirm the QwenWork OAuth plugin still exposes the source model and that the credential is active.
 - **401/403 from QwenWork**: inspect the QwenWork provider credential; this plugin does not change authentication.
 - **Alias request falls through**: confirm the client sends the exact alias, including the double hyphen.

@@ -20,6 +20,12 @@ CGO_ENABLED=1 go build -buildmode=c-shared -o ../build/omc-qwenwork-alias-router
 
 Use `.dylib` on macOS and `.dll` on Windows.
 
+The embedded model catalog is a pinned snapshot of `wangxiaoshuai136/cpa-plugin-qwork-oauth`. When upstream changes, update `go/catalog.json`, including its source commit metadata, and run:
+
+```bash
+python3 .github/scripts/check_upstream_catalog.py --ref main
+```
+
 ## Commit guidelines
 
 Commits follow the Oh-My-CPA Conventional Commits style:
@@ -36,6 +42,8 @@ For non-trivial changes, record:
 2. What changed.
 3. What was intentionally excluded.
 4. How the change was verified.
+
+Update `CHANGELOG.md` for user-visible changes and keep its latest version aligned with `go/assets/omc.json` and `go/dispatch.go`.
 
 ## Quality standards
 

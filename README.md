@@ -55,6 +55,8 @@ The full catalog contains 14 aliases. Display names use the form `QwenWork · Mo
 - An active QwenWork OAuth credential and the QwenWork OAuth plugin that registers provider `qwenwork`.
 - Go `1.27.1+` with `CGO_ENABLED=1` only when building from source.
 
+> **Prerequisite:** this plugin only publishes aliases; it does not provide QwenWork OAuth. Without the `qwenwork` provider installed and configured, aliases may appear in the model list but requests will fail. Install the QwenWork OAuth plugin and configure its credential first.
+
 ## Installation
 
 Add the OMC community source to your CPA configuration:
@@ -74,7 +76,9 @@ Install `omc-qwenwork-alias-router` from the plugin store. The plugin store iden
 
 ## Configuration
 
-The plugin has no user-facing configuration fields. It always routes the 14 documented aliases to the existing `qwenwork` provider.
+The plugin has no user-facing configuration fields. It routes every alias in the catalog to the existing `qwenwork` provider. The host may show a `qwenwork-alias` provider used only for catalog registration; it is not an executable upstream, and a request misrouted to it fails fast with HTTP 502 instead of being forwarded elsewhere.
+
+The alias catalog comes from the upstream snapshot recorded in [`go/catalog.json`](go/catalog.json). A weekly CI check compares the snapshot with the upstream catalog; additions, removals, or metadata changes require updating the snapshot and its source commit metadata.
 
 ## Development
 
@@ -90,6 +94,12 @@ CGO_ENABLED=1 go build -buildmode=c-shared -o ../build/omc-qwenwork-alias-router
 
 Use `.dylib` on macOS and `.dll` on Windows. `build/` is ignored by Git.
 
+Check whether the alias snapshot still matches the upstream catalog (requires network access):
+
+```sh
+python3 .github/scripts/check_upstream_catalog.py --ref main
+```
+
 Pushing a `v*` tag builds six platform archives, `checksums.txt`, and the public `omc-qwenwork-alias-router.omc.json` declaration through GitHub Actions.
 
 ## Project structure
@@ -101,6 +111,10 @@ go/assets/            Embedded logo and OMC declaration
 docs/USAGE.md         Installation and operations guide
 .github/workflows/    Build and release workflow
 ```
+
+## Changelog
+
+Release notes are maintained in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

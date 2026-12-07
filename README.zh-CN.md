@@ -54,6 +54,8 @@ CLIProxyAPI 会先应用 OAuth 模型别名，再追加部分插件 provider 返
 - 已配置有效 QwenWork OAuth 凭据，以及注册 `qwenwork` provider 的 QwenWork OAuth 插件。
 - 仅从源码构建时需要 Go `1.27.1+` 和 `CGO_ENABLED=1`。
 
+> **前置条件**：本插件只注册别名，不提供 QwenWork OAuth 能力。若尚未安装并配置 `qwenwork` provider，别名会出现在模型列表中，但请求会失败。请先完成 QwenWork OAuth 插件的安装与凭据配置。
+
 ## 安装
 
 将 OMC 社区源加入 CPA 配置：
@@ -73,7 +75,9 @@ plugins:
 
 ## 配置
 
-插件没有用户可配置字段，始终将 14 个别名路由到现有 `qwenwork` provider。
+插件没有用户可配置字段，始终将目录中的别名路由到现有 `qwenwork` provider。宿主可能显示一个仅供目录注册使用的 `qwenwork-alias` provider；它不是可执行上游，误路由到该 provider 的请求会快速返回 502，而不会被转发到其他服务。
+
+别名目录来自 [`go/catalog.json`](go/catalog.json) 中记录的上游快照。每周一次的 CI 检查会将快照与上游模型目录比较；发现新增、删除或元数据变化时，需要更新快照及其来源提交信息。
 
 ## 开发
 
@@ -89,6 +93,12 @@ CGO_ENABLED=1 go build -buildmode=c-shared -o ../build/omc-qwenwork-alias-router
 
 macOS 使用 `.dylib`，Windows 使用 `.dll`。`build/` 已被 Git 忽略。
 
+检查别名快照是否仍与上游目录一致（需要网络）：
+
+```sh
+python3 .github/scripts/check_upstream_catalog.py --ref main
+```
+
 推送 `v*` 标签后，GitHub Actions 会构建 6 个平台压缩包、`checksums.txt` 和公开声明文件 `omc-qwenwork-alias-router.omc.json`。
 
 ## 项目结构
@@ -100,6 +110,10 @@ go/assets/           内嵌标识与 OMC 声明
 docs/USAGE.md        安装与运维指南
 .github/workflows/   构建与发布工作流
 ```
+
+## 更新日志
+
+发布说明维护在 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证
 

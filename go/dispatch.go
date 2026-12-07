@@ -12,7 +12,7 @@ import (
 
 const pluginProvider = "qwenwork-alias"
 
-var pluginVersion = "0.1.1"
+var pluginVersion = "0.1.2"
 
 type registration struct {
 	SchemaVersion uint32             `json:"schema_version"`
@@ -62,10 +62,8 @@ func handleMethod(method string, request []byte) (any, error) {
 		return routeAlias(req.RequestedModel), nil
 	case pluginabi.MethodExecutorIdentifier:
 		return map[string]string{"identifier": pluginProvider}, nil
-	case pluginabi.MethodExecutorExecute, pluginabi.MethodExecutorExecuteStream:
-		return nil, pluginabi.NewError("executor_unavailable", "qwenwork alias router only routes to the qwenwork provider", http.StatusBadGateway)
-	case pluginabi.MethodExecutorCountTokens:
-		return pluginapi.ExecutorResponse{Payload: []byte(`{"total_tokens":0}`)}, nil
+	case pluginabi.MethodExecutorExecute, pluginabi.MethodExecutorExecuteStream, pluginabi.MethodExecutorCountTokens:
+		return nil, executorUnavailableError()
 	case pluginabi.MethodManagementRegister:
 		return pluginapi.ManagementRegistrationResponse{Resources: []pluginapi.ResourceRoute{
 			{Path: "/logo.png", Description: "OMC QwenWork Alias Router logo"},
@@ -78,6 +76,14 @@ func handleMethod(method string, request []byte) (any, error) {
 	}
 }
 
+func executorUnavailableError() *pluginabi.Error {
+	return pluginabi.NewError(
+		"executor_unavailable",
+		"qwenwork alias router does not execute requests; configure the qwenwork OAuth provider",
+		http.StatusBadGateway,
+	)
+}
+
 func routeAlias(requested string) pluginapi.ModelRouteResponse {
 	key := strings.ToLower(strings.TrimSpace(requested))
 	for _, item := range aliasDefs {
@@ -85,7 +91,7 @@ func routeAlias(requested string) pluginapi.ModelRouteResponse {
 			return pluginapi.ModelRouteResponse{
 				Handled:     true,
 				TargetKind:  pluginapi.ModelRouteTargetProvider,
-				Target:      "qwenwork",
+				Target:      upstreamProvider,
 				TargetModel: item.source,
 				Reason:      "qwenwork alias route",
 			}

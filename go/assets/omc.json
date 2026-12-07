@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "plugin_id": "omc-qwenwork-alias-router",
-  "plugin_version": "0.1.1",
+  "plugin_version": "0.1.2",
   "i18n": {
     "description": {
-      "zh": "为 QwenWork 模型生成包含客户端与模型名称的稳定别名，并通过 CPA 模型路由直接转发到现有 QwenWork OAuth provider。",
-      "en": "Publishes stable client-prefixed aliases for QwenWork models and routes them directly to the existing QwenWork OAuth provider through CPA model routing.",
-      "zh-Hant": "為 QwenWork 模型產生包含用戶端與模型名稱的穩定別名，並透過 CPA 模型路由直接轉送到現有 QwenWork OAuth provider。",
-      "ms": "Menerbitkan alias stabil dengan awalan klien untuk model QwenWork dan menghala terus ke provider QwenWork OAuth sedia ada melalui penalaan model CPA."
+      "zh": "为 QwenWork 模型生成稳定别名并路由到现有 QwenWork OAuth provider；必须先安装并配置该 provider。",
+      "en": "Publishes stable aliases routed to an existing QwenWork OAuth provider; that provider must be installed and configured first.",
+      "zh-Hant": "為 QwenWork 模型產生穩定別名並路由到現有 QwenWork OAuth provider；必須先安裝並設定該 provider。",
+      "ms": "Menerbitkan alias stabil yang dialihkan ke provider QwenWork OAuth sedia ada; provider tersebut mesti dipasang dan dikonfigurasi terlebih dahulu."
     }
   }
 }

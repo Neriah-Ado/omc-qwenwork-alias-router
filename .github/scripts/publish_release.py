@@ -7,7 +7,19 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
 
-from release_metadata import PLUGIN_ID, TARGETS, read_metadata, verify_distribution
+from release_metadata import PLUGIN_ID, ROOT, TARGETS, read_metadata, verify_distribution
+
+
+def release_notes(version):
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    pattern = rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
+    match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
+    if match is None:
+        raise ValueError(f"CHANGELOG.md has no release section for {version}")
+    notes = re.sub(rf"^\[{re.escape(version)}\]:.*$", "", match.group(1), flags=re.MULTILINE).strip()
+    if not notes:
+        raise ValueError(f"CHANGELOG.md release section for {version} is empty")
+    return notes
 
 
 class GitHub:
@@ -40,8 +52,8 @@ class GitHub:
         result = subprocess.run(["gh", "api", f"repos/{self.repository}/releases/{release_id}"], check=True, capture_output=True, text=True)
         return json.loads(result.stdout)
 
-    def create_draft(self, tag):
-        subprocess.run(["gh", "release", "create", tag, "--repo", self.repository, "--draft", "--verify-tag", "--title", tag, "--generate-notes"], check=True)
+    def create_draft(self, tag, notes):
+        subprocess.run(["gh", "release", "create", tag, "--repo", self.repository, "--draft", "--verify-tag", "--title", tag, "--notes", notes], check=True)
 
     def upload(self, tag, paths):
         subprocess.run(["gh", "release", "upload", tag, "--repo", self.repository, *map(str, paths)], check=True)
@@ -91,10 +103,10 @@ def check_remote(client, release, tag, paths):
     return sorted(set(paths) - set(remote))
 
 
-def publish(client, tag, paths):
+def publish(client, tag, paths, notes):
     release = client.release(tag)
     if release is None:
-        client.create_draft(tag)
+        client.create_draft(tag, notes)
         release = client.release(tag)
     missing = check_remote(client, release, tag, paths)
     release_id = release["id"]
@@ -125,7 +137,7 @@ def main():
     args = parser.parse_args()
     version, descriptor = read_metadata(tag=args.tag)
     verify_distribution(args.distribution, descriptor, version)
-    result = publish(GitHub(args.repository), args.tag, local_assets(args.distribution, version))
+    result = publish(GitHub(args.repository), args.tag, local_assets(args.distribution, version), release_notes(version))
     print(f"Published and verified: {result['html_url']}")
 
 

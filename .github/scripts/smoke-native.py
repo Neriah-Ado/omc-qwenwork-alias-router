@@ -40,7 +40,7 @@ def smoke(library, version):
     free = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_size_t)(plugin.free_buffer)
     shutdown = ctypes.CFUNCTYPE(None)(plugin.shutdown)
 
-    def rpc(method, request):
+    def rpc_raw(method, request):
         raw = json.dumps(request).encode("utf-8")
         source = ctypes.create_string_buffer(raw)
         response = Buffer()
@@ -49,6 +49,10 @@ def smoke(library, version):
             envelope = json.loads(ctypes.string_at(response.ptr, response.len))
         finally:
             free(response.ptr, response.len)
+        return rc, envelope
+
+    def rpc(method, request):
+        rc, envelope = rpc_raw(method, request)
         if rc != 0 or envelope.get("ok") is not True:
             raise ValueError(f"native {method} failed")
         return envelope["result"]
@@ -66,6 +70,10 @@ def smoke(library, version):
         route = rpc("model.route", {"RequestedModel": "qwenwork--flash"})
         if not field(route, "handled") or field(route, "target_kind") != "provider" or field(route, "target") != "qwenwork" or field(route, "target_model") != "qwenwork/flash":
             raise ValueError("native alias route is incorrect")
+        rc, envelope = rpc_raw("executor.count_tokens", {})
+        error = envelope.get("error", {})
+        if rc == 0 or envelope.get("ok") is not False or field(error, "code") != "executor_unavailable" or field(error, "http_status") != 502:
+            raise ValueError("native executor fail-fast behavior is incorrect")
         resources = field(rpc("management.register", {}), "resources", [])
         if [field(item, "path") for item in resources] != ["/logo.png", "/omc.json"]:
             raise ValueError("native passive resource list is incorrect")
